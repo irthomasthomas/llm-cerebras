@@ -171,3 +171,31 @@ def test_schema_with_description():
         assert any(title in data["name"] for title in ["Dr.", "Professor", "Prof."]), "Name doesn't contain title despite description"
     except json.JSONDecodeError:
         pytest.fail(f"Response is not valid JSON: {stdout}")
+
+
+@pytest.mark.integration
+def test_reasoning_effort():
+    """Test that reasoning_effort option works with a supported model."""
+    stdout, stderr, returncode = run_llm_command([
+        "-m", "cerebras-gpt-oss-120b",
+        "-o", "reasoning_effort", "low",
+        "--no-log",
+        "What is 2+2?"
+    ])
+    assert returncode == 0, f"Command failed with stderr: {stderr}"
+    assert stdout, "No output returned"
+    assert "4" in stdout, "Expected the answer to contain '4'"
+
+
+@pytest.mark.integration
+def test_reasoning_effort_wrong_model():
+    """Test that reasoning_effort raises an error on an unsupported model."""
+    stdout, stderr, returncode = run_llm_command([
+        "-m", "cerebras-llama3.1-8b",
+        "-o", "reasoning_effort", "high",
+        "--no-log",
+        "Hello"
+    ])
+    assert returncode != 0, "Command should have failed for unsupported model"
+    assert "reasoning_effort" in stderr.lower() or "reasoning_effort" in stdout.lower(), \
+        "Error message should mention reasoning_effort"

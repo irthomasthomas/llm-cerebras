@@ -5,7 +5,7 @@ import os
 import time
 from pathlib import Path
 from pydantic import Field
-from typing import Optional, List, Dict, Any, Union
+from typing import Optional, Literal, List, Dict, Any, Union
 import logging
 
 # Try to import jsonschema for validation
@@ -192,6 +192,14 @@ class CerebrasModel(llm.Model):
             description="If specified, our system will make a best effort to sample deterministically.",
             default=None,
         )
+        reasoning_effort: Optional[Literal["low", "medium", "high"]] = Field(
+            description="Reasoning effort level (low, medium, high). Only applicable to gpt-oss-120b.",
+            default=None,
+        )
+        disable_reasoning: Optional[bool] = Field(
+            description="Disable reasoning capabilities. Only applicable to zai-glm-4.7.",
+            default=None,
+        )
 
     def __init__(self, model_id):
         self.model_id = model_id
@@ -205,8 +213,16 @@ class CerebrasModel(llm.Model):
             "Authorization": f"Bearer {api_key}"
         }
 
+        api_model = self.model_map.get(self.model_id, self.model_id)
+
+        # Validate model-specific options
+        if prompt.options.reasoning_effort is not None and api_model != "gpt-oss-120b":
+            raise ValueError("reasoning_effort can only be used with the gpt-oss-120b model")
+        if prompt.options.disable_reasoning is not None and api_model != "zai-glm-4.7":
+            raise ValueError("disable_reasoning can only be used with the zai-glm-4.7 model")
+
         data = {
-            "model": self.model_map.get(self.model_id, self.model_id),
+            "model": api_model,
             "messages": messages,
             "stream": stream,
             "temperature": prompt.options.temperature,
@@ -214,6 +230,11 @@ class CerebrasModel(llm.Model):
             "top_p": prompt.options.top_p,
             "seed": prompt.options.seed,
         }
+
+        if prompt.options.reasoning_effort is not None:
+            data["reasoning_effort"] = prompt.options.reasoning_effort
+        if prompt.options.disable_reasoning is not None:
+            data["disable_reasoning"] = prompt.options.disable_reasoning
 
         # Handle schema using json_object mode
         if hasattr(prompt, 'schema') and prompt.schema:
