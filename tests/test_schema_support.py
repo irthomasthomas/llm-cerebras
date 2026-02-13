@@ -118,6 +118,8 @@ def test_execute_with_schema_json_object(mock_get_key, mock_post, cerebras_model
     prompt.options.max_tokens = None
     prompt.options.top_p = 1
     prompt.options.seed = None
+    prompt.options.reasoning_effort = None
+    prompt.options.disable_reasoning = None
     
     # Execute
     response = MagicMock()
@@ -164,6 +166,8 @@ def test_validate_schema_success(mock_get_key, mock_post, cerebras_model):
     prompt.options.max_tokens = None
     prompt.options.top_p = 1
     prompt.options.seed = None
+    prompt.options.reasoning_effort = None
+    prompt.options.disable_reasoning = None
     
     # Execute
     response = MagicMock()
@@ -200,6 +204,8 @@ def test_execute_with_concise_schema(mock_get_key, mock_post, cerebras_model):
     prompt.options.max_tokens = None
     prompt.options.top_p = 1
     prompt.options.seed = None
+    prompt.options.reasoning_effort = None
+    prompt.options.disable_reasoning = None
     
     # Execute
     response = MagicMock()
